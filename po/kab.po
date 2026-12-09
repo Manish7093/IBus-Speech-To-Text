@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: ibus-stt\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-07-23 20:08+0200\n"
-"PO-Revision-Date: 2026-12-03 13:18+0000\n"
+"PO-Revision-Date: 2026-12-10 21:18+0000\n"
 "Last-Translator: ButterflyOfFire "
 "<butterflyoffire@users.noreply.translate.fedoraproject.org>\n"
 "Language-Team: Kabyle <https://translate.fedoraproject.org/projects/ibus-"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.12\n"
+"X-Generator: Weblate 2026.12.1\n"
 
 #: engine/main.py:177
 msgid "Executed by IBus"
@@ -98,7 +98,7 @@ msgstr ""
 
 #: engine/sttengine.py:219
 msgid "Recognition modes"
-msgstr ""
+msgstr "Askaren n uɛqal"
 
 #: engine/sttengine.py:333
 msgid "IBus Speech To Text"
@@ -222,7 +222,7 @@ msgstr ""
 
 #: engine/sttlocalerow.py:119
 msgid "unknown size"
-msgstr ""
+msgstr "tiddi ur tettwassen ara"
 
 #: engine/sttlocalerow.py:125
 #, python-format
