@@ -27,7 +27,12 @@ from gi.repository import GObject, Gio, GLib
 LOG_MSG = logging.getLogger()
 
 # HuggingFace cache directory
-HF_CACHE_DIR = Path(os.getenv('HF_HOME', str(Path.home() / '.cache' / 'huggingface'))) / 'hub'
+HF_HOME = Path(os.getenv('HF_HOME', Path(GLib.get_user_cache_dir()) / 'huggingface'))
+HF_CACHE_DIR = Path(os.getenv('HF_HUB_CACHE', os.getenv('HUGGINGFACE_HUB_CACHE', HF_HOME / 'hub')))
+
+# Hugging Face creates the snapshot before all its files have arrived. Keep
+# incomplete downloads out of both the chooser and the separate IBus process.
+_INCOMPLETE = '.ibus-stt-incomplete'
 
 # onnx-asr model catalog: name -> (locale, size, repo_id)
 ONNXASR_MODELS = {
@@ -55,11 +60,12 @@ def _repo_cache_path(repo_id):
 
 def _is_repo_cached(repo_id):
     """Check if a HuggingFace repo is cached locally."""
-    snapshots = _repo_cache_path(repo_id) / "snapshots"
-    if not snapshots.is_dir():
+    repo = _repo_cache_path(repo_id)
+    if (repo / _INCOMPLETE).exists():
         return False
     try:
-        return any(snapshots.iterdir())
+        return any(revision.is_dir() and any(revision.iterdir())
+                   for revision in (repo / 'snapshots').iterdir())
     except OSError:
         return False
 
@@ -88,41 +94,40 @@ class STTOnnxAsrModelDescription(GObject.Object):
 
         self._operation = None
         self.download_progress = STTDownloadState.STOPPED
+        self.download_failed = False
 
-    def _download_finished(self):
-        if self._operation is not None and self._operation.is_cancelled():
-            self._operation = None
+    def _download_finished(self, status, success):
+        if status is not self._operation:
+            return GLib.SOURCE_REMOVE
+
+        self._operation = None
+        self.download_progress = STTDownloadState.STOPPED
+        if success:
+            # Update the chooser immediately, even without a file monitor.
+            manager = stt_onnxasr_local_model_manager()
+            manager.refresh_repo(self.repo_id)
+            success = manager.path_available(self.name)
+        self.download_failed = not success and not status.is_cancelled()
+        return GLib.SOURCE_REMOVE
 
     def _download_model_thread(self, model_name, status):
+        success = False
         try:
             import onnx_asr
 
-            self.download_progress = STTDownloadState.UNKNOWN_PROGRESS
-
-            if status.is_cancelled():
-                self.download_progress = STTDownloadState.STOPPED
-                GLib.idle_add(self._download_finished)
-                return
-
-            # onnx_asr.load_model downloads from HuggingFace if not cached
-            onnx_asr.load_model(model_name)
-
-            if status.is_cancelled():
-                self.download_progress = STTDownloadState.STOPPED
-                GLib.idle_add(self._download_finished)
-                return
-
-            # Update paths after successful download
-            if self.repo_id:
-                cache_path = _repo_cache_path(self.repo_id)
-                if cache_path.is_dir():
-                    self.paths = [str(cache_path)]
-
-        except Exception as e:
-            LOG_MSG.error("Download error for %s: %s", model_name, e)
-
-        self.download_progress = STTDownloadState.STOPPED
-        GLib.idle_add(self._download_finished)
+            if not status.is_cancelled():
+                # Leave the marker in place after failure or cancellation. A
+                # subsequent attempt can reuse the files already downloaded.
+                marker = _repo_cache_path(self.repo_id) / _INCOMPLETE
+                marker.mkdir(parents=True, exist_ok=True)
+                onnx_asr.load_model(model_name)
+                if not status.is_cancelled():
+                    marker.rmdir()
+                    success = True
+        except Exception as error:
+            LOG_MSG.error("Download error for %s: %s", model_name, error)
+        finally:
+            GLib.idle_add(self._download_finished, status, success)
 
     def stop_downloading(self):
         if self._operation is not None:
@@ -134,7 +139,8 @@ class STTOnnxAsrModelDescription(GObject.Object):
 
         LOG_MSG.debug("start downloading onnx-asr model (%s)", self.name)
 
-        self.download_progress = STTDownloadState.ONGOING
+        self.download_failed = False
+        self.download_progress = STTDownloadState.UNKNOWN_PROGRESS
         self._operation = Gio.Cancellable()
 
         download_thread = threading.Thread(
@@ -160,12 +166,11 @@ class STTOnnxAsrModelDescription(GObject.Object):
         if cache_path.is_dir():
             try:
                 shutil.rmtree(cache_path)
-            except Exception as e:
-                LOG_MSG.error("Failed to delete %s: %s", cache_path, e)
+            except OSError as error:
+                LOG_MSG.error("Failed to delete %s: %s", cache_path, error)
+                return
 
-        self._operation = None
-        self.download_progress = STTDownloadState.STOPPED
-        self.paths = []
+        stt_onnxasr_local_model_manager().refresh_repo(self.repo_id)
 
 
 class STTOnnxAsrLocalModelManager(GObject.Object):
@@ -178,12 +183,19 @@ class STTOnnxAsrLocalModelManager(GObject.Object):
 
     def __init__(self):
         super().__init__()
-        self._monitors = []
+        self._repo_monitors = {}
         self._models_dict = {}
         self._locales_dict = {}
         self._custom_models = {}
-        self._scan_cached_models()
-        self._setup_monitor()
+        self._repos = {_repo_cache_path(repo_id).name: repo_id
+                       for _, _, repo_id in ONNXASR_MODELS.values()}
+        try:
+            HF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            LOG_MSG.warning("Cannot create Hugging Face cache: %s", error)
+        self._monitor = self._watch_directory(HF_CACHE_DIR, self._cache_dir_changed_cb)
+        for repo_id in self._repos.values():
+            self.refresh_repo(repo_id)
 
     def _add_model_description_to_locale(self, model_desc):
         if model_desc.locale is None:
@@ -195,81 +207,64 @@ class STTOnnxAsrLocalModelManager(GObject.Object):
         else:
             models_list.append(model_desc)
 
-    def _scan_cached_models(self):
-        """Scan HuggingFace cache for known onnx-asr models."""
-        # Scan HuggingFace cache for downloaded models
-        for model_name, (locale, size, repo_id) in ONNXASR_MODELS.items():
-            if model_name in self._models_dict:
-                continue
-
-            if _is_repo_cached(repo_id):
-                cache_path = str(_repo_cache_path(repo_id))
-                model_desc = STTOnnxAsrModelDescription()
-                model_desc.name = model_name
-                model_desc.locale = locale
-                model_desc.size = size
-                model_desc.repo_id = repo_id
-                model_desc.paths = [cache_path]
-                model_desc.type = model_name.split("-")[0] if "-" in model_name else model_name
-
-                self._models_dict[model_name] = model_desc
-                self._add_model_description_to_locale(model_desc)
-                LOG_MSG.debug("found cached onnx-asr model: %s at %s", model_name, cache_path)
-
-    def _setup_monitor(self):
-        """Monitor the HuggingFace cache directory for changes."""
+    @staticmethod
+    def _watch_directory(directory, callback, *args):
         try:
-            HF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        except OSError:
-            LOG_MSG.warning("Cannot create HuggingFace cache directory: %s", HF_CACHE_DIR)
-            return
-
-        monitor = Gio.File.new_for_path(str(HF_CACHE_DIR)).monitor_directory(
-            Gio.FileMonitorFlags.NONE, None)
-        monitor.connect("changed", self._cache_dir_changed_cb)
-        self._monitors.append(monitor)
+            monitor = Gio.File.new_for_path(str(directory)).monitor_directory(
+                Gio.FileMonitorFlags.NONE, None)
+        except GLib.Error as error:
+            LOG_MSG.warning("Cannot monitor %s: %s", directory, error)
+            return None
+        monitor.connect("changed", callback, *args)
+        return monitor
 
     def _cache_dir_changed_cb(self, monitor, file, other_file, event_type):
-        if event_type not in (Gio.FileMonitorEvent.CREATED,
-                              Gio.FileMonitorEvent.DELETED,
-                              Gio.FileMonitorEvent.CHANGES_DONE_HINT):
-            return
+        repo_id = self._repos.get(file.get_basename())
+        if repo_id is not None:
+            self.refresh_repo(repo_id)
 
-        dir_name = file.get_basename()
+    def _repo_changed_cb(self, monitor, file, other_file, event_type, repo_id):
+        if file.get_basename() == _INCOMPLETE:
+            self.refresh_repo(repo_id)
 
-        for model_name, (locale, size, repo_id) in ONNXASR_MODELS.items():
-            expected_dir = "models--" + repo_id.replace("/", "--")
-            if dir_name != expected_dir:
+    def refresh_repo(self, repo_id):
+        """Reconcile the catalog with disk, emitting each transition once."""
+        repo = _repo_cache_path(repo_id)
+        # The hub monitor is not recursive. Watch the repository *before*
+        # checking for completion so we cannot miss the downloader finishing.
+        exists = repo.is_dir()
+        if exists and repo_id not in self._repo_monitors:
+            monitor = self._watch_directory(repo, self._repo_changed_cb, repo_id)
+            if monitor is not None:
+                self._repo_monitors[repo_id] = monitor
+
+        cached = exists and _is_repo_cached(repo_id)
+        if cached or not exists:
+            monitor = self._repo_monitors.pop(repo_id, None)
+            if monitor is not None:
+                monitor.cancel()
+        for name, (locale, size, model_repo) in ONNXASR_MODELS.items():
+            if model_repo != repo_id or cached == (name in self._models_dict):
                 continue
 
-            if event_type in (Gio.FileMonitorEvent.CREATED,
-                              Gio.FileMonitorEvent.CHANGES_DONE_HINT):
-                if model_name not in self._models_dict and _is_repo_cached(repo_id):
-                    cache_path = str(_repo_cache_path(repo_id))
-                    model_desc = STTOnnxAsrModelDescription()
-                    model_desc.name = model_name
-                    model_desc.locale = locale
-                    model_desc.size = size
-                    model_desc.repo_id = repo_id
-                    model_desc.paths = [cache_path]
-                    model_desc.type = model_name.split("-")[0] if "-" in model_name else model_name
-
-                    self._models_dict[model_name] = model_desc
-                    self._add_model_description_to_locale(model_desc)
-                    self.emit("added", model_name, cache_path)
-                    LOG_MSG.info("onnx-asr model now available: %s", model_name)
-
-            elif event_type == Gio.FileMonitorEvent.DELETED:
-                model_desc = self._models_dict.pop(model_name, None)
-                if model_desc is not None:
-                    models_list = self._locales_dict.get(model_desc.locale, [])
-                    if model_desc in models_list:
-                        models_list.remove(model_desc)
-                    if not any(models_list):
-                        self._locales_dict.pop(model_desc.locale, None)
-
-                    self.emit("removed", model_name, str(_repo_cache_path(repo_id)))
-                    LOG_MSG.info("onnx-asr model removed: %s", model_name)
+            if cached:
+                desc = STTOnnxAsrModelDescription()
+                desc.name = name
+                desc.locale = locale
+                desc.size = size
+                desc.repo_id = repo_id
+                desc.paths = [str(repo)]
+                desc.type = name.split("-")[0]
+                self._models_dict[name] = desc
+                self._add_model_description_to_locale(desc)
+                self.emit("added", name, str(repo))
+            else:
+                desc = self._models_dict.pop(name)
+                models = self._locales_dict[locale]
+                models.remove(desc)
+                if not models:
+                    del self._locales_dict[locale]
+                self.emit("removed", name, str(repo))
 
     def path_available(self, model_name):
         return model_name in self._models_dict
