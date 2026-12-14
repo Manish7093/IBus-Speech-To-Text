@@ -32,14 +32,19 @@ LOG_MSG=logging.getLogger()
 
 class STTGstFactory(GObject.GObject):
     __gtype_name__ = "STTGstFactory"
+    __gsignals__ = {
+        "backend-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
+    }
 
     def __init__(self):
         super().__init__()
 
         self._current_engine=None
         self._preload=None
+        self._backend=None
 
         self.__settings=Gio.Settings.new("org.freedesktop.ibus.engine.stt")
+        self.__settings.connect("changed::backend", self.__backend_changed)
         self.__settings.connect("changed::preload", self.__preload_changed)
         self.__update_preloaded_engine()
 
@@ -50,8 +55,8 @@ class STTGstFactory(GObject.GObject):
             engine = None
         if engine is None:
             LOG_MSG.debug("new engine")
-            # Check backend setting
-            backend = self.__settings.get_string("backend")
+            requested = self.__settings.get_string("backend")
+            backend = requested
             if not stt_backend_is_available(backend):
                 LOG_MSG.error("%s backend is selected but not installed. "
                               "Install it with: %s",
@@ -75,11 +80,40 @@ class STTGstFactory(GObject.GObject):
                 LOG_MSG.info("Using Vosk backend")
                 from sttgstvosk import STTGstVosk
                 engine=STTGstVosk()
+            self._backend = requested
             self._current_engine=weakref.ref(engine)
         else:
             engine.hold()
 
         return engine
+
+    def __backend_changed(self, settings, key):
+        previous = self._current_engine() if self._current_engine else None
+        if previous is None or previous.pipeline is None or settings.get_string(key) == self._backend:
+            return
+
+        # Construct one replacement before detaching any of the IBus contexts.
+        # If initialization fails, they still have their original engine.
+        self._current_engine = None
+        try:
+            replacement = self.new_engine()
+        except Exception:
+            self._current_engine = weakref.ref(previous)
+            LOG_MSG.exception("Cannot switch to %s", settings.get_string(key))
+            return
+
+        try:
+            running = previous.is_running()
+            previous.discard_pending()
+            if self.has_preload:
+                self.drop_preload()
+                self.__update_preloaded_engine()
+            self.emit("backend-changed")
+            if running and replacement.has_model():
+                replacement.run()
+        finally:
+            # The preload and each live context now own their own references.
+            replacement.release()
 
     def __update_preloaded_engine(self):
         preload=self.__settings.get_boolean("preload")
