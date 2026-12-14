@@ -69,5 +69,6 @@ class PreferencesTest(unittest.TestCase):
         dialog = chooser()
         row = dialog._model_dict[id(desc)]
         self.assertTrue(row.check_button.get_active())
+        self.assertEqual(row.model_button.get_icon_name(), 'edit-delete-symbolic')
         dialog.close()
         self.assertFalse(dialog.get_visible())
