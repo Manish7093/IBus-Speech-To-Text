@@ -8,6 +8,8 @@ export HOME="$tmp" XDG_CONFIG_HOME="$tmp/config" XDG_CACHE_HOME="$tmp/cache"
 export GSETTINGS_SCHEMA_DIR="$tmp" GSETTINGS_BACKEND=memory
 export HF_HOME="$tmp/huggingface" HF_HUB_CACHE="$tmp/huggingface/hub"
 export PYTHONPATH="engine:$tmp"
+# Tests substitute the data directory and never launch installed helpers.
+cp engine/sttutils.py.in "$tmp/sttutils.py"
 glib-compile-schemas --strict --targetdir="$tmp" \
     --schema-file=data/org.freedesktop.ibus.engine.stt.gschema.xml.in
 python3 -B -m unittest discover -s tests "$@"

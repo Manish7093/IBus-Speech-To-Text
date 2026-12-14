@@ -49,7 +49,7 @@ class STTModelRow(Adw.ActionRow):
 
         self._desc=desc
         self._model=model
-        self._model.connect("changed", self._model_changed_cb)
+        self._model_changed_id = self._model.connect("changed", self._model_changed_cb)
 
         self.update_description()
 
@@ -69,6 +69,12 @@ class STTModelRow(Adw.ActionRow):
             self.check_button.set_group(row. check_button)
         else:
             self.check_button.set_group(None)
+
+    def detach(self):
+        self._model.disconnect(self._model_changed_id)
+        if self._update_spinner_id:
+            GLib.source_remove(self._update_spinner_id)
+            self._update_spinner_id = 0
 
     def _update_progress_bar(self):
         if self._desc.download_progress >= STTDownloadState.ONGOING:
