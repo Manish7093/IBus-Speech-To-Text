@@ -44,6 +44,8 @@ class PreferencesTest(unittest.TestCase):
         row = next(iter(dialog._model_dict.values()))
         desc = row.get_desc()
         row.check_button.set_active(True)
+        self.assertEqual(window.model_info_row.get_title(), desc.name)
+        self.assertIsNotNone(window._no_model_toast)
 
         def load(name):
             snap = managers._repo_cache_path(desc.repo_id) / 'snapshots' / 'revision'
@@ -61,6 +63,8 @@ class PreferencesTest(unittest.TestCase):
             self.assertFalse(expired)
             GLib.source_remove(timer)
 
+        self.assertIsNone(window._no_model_toast)
+        self.assertEqual(window.model_info_row.get_title(), desc.name)
         window.change_model_button.emit('clicked')
         dialog = chooser()
         row = dialog._model_dict[id(desc)]

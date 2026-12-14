@@ -50,7 +50,8 @@ class STTModelRow(Adw.ActionRow):
         self._desc=desc
         self._model=model
         self._model_changed_id = self._model.connect("changed", self._model_changed_cb)
-
+        if row is not None:
+            self.check_button.set_group(row.check_button)
         self.update_description()
 
         # This is used in case a model is being downloaded when row is created
@@ -64,11 +65,6 @@ class STTModelRow(Adw.ActionRow):
         # No "else" here as we leave it to the spinner function to deal with end
         else:
             self._update_spinner_id=0
-
-        if row is not None:
-            self.check_button.set_group(row. check_button)
-        else:
-            self.check_button.set_group(None)
 
     def detach(self):
         self._model.disconnect(self._model_changed_id)
