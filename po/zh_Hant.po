@@ -1,0 +1,400 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the ibus-stt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ibus-stt\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2022-07-23 20:08+0200\n"
+"PO-Revision-Date: 2026-12-09 05:18+0000\n"
+"Last-Translator: hsu zangmen <chzang55@gmail.com>\n"
+"Language-Team: Chinese (Traditional Han script) <https://"
+"translate.fedoraproject.org/projects/ibus-speech-to-text-input-method/main/"
+"zh_Hant/>\n"
+"Language: zh_Hant\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 2026.12.1\n"
+
+#: engine/main.py:177
+msgid "Executed by IBus"
+msgstr "由 IBus 執行"
+
+#: engine/main.py:184
+msgid "Daemonize"
+msgstr "守護行程"
+
+#: engine/main.py:191
+msgid "Debug"
+msgstr "除錯"
+
+#: engine/sttengine.py:70 engine/sttengine.py:203
+msgid "Recognition off"
+msgstr "關閉辨識功能"
+
+#: engine/sttengine.py:74 engine/sttengine.py:215
+msgid "Toggle speech recognition"
+msgstr "切換語音辨識"
+
+#: engine/sttengine.py:78 engine/sttengine.py:226
+msgid "Dictate"
+msgstr "口述"
+
+#: engine/sttengine.py:81 engine/sttengine.py:230
+msgid "Toggle dictation mode"
+msgstr "切換口述輸入模式"
+
+#: engine/sttengine.py:83 engine/sttengine.py:234
+msgid "Dictate (no formatting)"
+msgstr "口述（不包含格式）"
+
+#: engine/sttengine.py:86 engine/sttengine.py:237
+msgid "Toggle dictation mode with no automatic formatting"
+msgstr "切換語音輸入模式，並關閉自動格式設定"
+
+#: engine/sttengine.py:88 engine/sttengine.py:241
+msgid "Spell"
+msgstr "拼寫"
+
+#: engine/sttengine.py:91 engine/sttengine.py:245
+msgid "Toggle spelling mode"
+msgstr "切換拼寫檢查模式"
+
+#: engine/sttengine.py:93
+msgid "Recognition mode"
+msgstr "辨識模式"
+
+#: engine/sttengine.py:100 engine/sttengine.py:250
+msgid "Use digits"
+msgstr "使用數字"
+
+#: engine/sttengine.py:104 engine/sttengine.py:254
+msgid "Toggle the use of digits"
+msgstr "切換數字的使用設定"
+
+#: engine/sttengine.py:107
+msgid "Settings"
+msgstr "設定"
+
+#: engine/sttengine.py:110
+msgid "Configure IBus STT"
+msgstr "設定 IBus STT"
+
+#: engine/sttengine.py:112 engine/sttengine.py:334
+msgid "About IBus Speech To Text"
+msgstr "關於 IBus 語音轉文字功能"
+
+#: engine/sttengine.py:115
+msgid "Learn more about IBus STT"
+msgstr "進一步了解 IBus STT"
+
+#: engine/sttengine.py:200
+msgid "Recognition on"
+msgstr "辨識開啟"
+
+#: engine/sttengine.py:219
+msgid "Recognition modes"
+msgstr "辨識模式"
+
+#: engine/sttengine.py:333
+msgid "IBus Speech To Text"
+msgstr "IBus 語音轉文字"
+
+#: engine/sttengine.py:338
+msgid "What you say is always write."
+msgstr "你所說的話總是對的。"
+
+#: engine/sttengine.py:341
+msgid "translator-credits"
+msgstr "Zangmen Hsu <neko0xff@protonmail.com>,2026"
+
+#: engine/sttconfigdialog.ui:8
+msgid "IBus STT Setup"
+msgstr "IBus STT 設定"
+
+#: engine/sttconfigdialog.ui:13
+msgid "General"
+msgstr "概述"
+
+#: engine/sttconfigdialog.ui:19
+msgid "Preload models"
+msgstr "預載模型"
+
+#: engine/sttconfigdialog.ui:20
+msgid ""
+"Starting voice recognition becomes faster but it requires more memory in "
+"between"
+msgstr "啟動語音辨識的速度變快了，但過程中所需的記憶體卻更多了"
+
+#: engine/sttconfigdialog.ui:31
+msgid "Active on start"
+msgstr "啟動時即生效"
+
+#: engine/sttconfigdialog.ui:32
+msgid "Start voice recognition as soon as STT is activated"
+msgstr "一經啟用 STT，即刻啟動語音辨識功能"
+
+#: engine/sttconfigdialog.ui:43
+msgid "System Locale"
+msgstr "系統地區設定"
+
+#: engine/sttconfigdialog.ui:44
+msgid "Always use system locale."
+msgstr "請始終使用系統地區設定。"
+
+#: engine/sttconfigdialog.ui:58
+msgid "Locales"
+msgstr "地區設定"
+
+#: engine/sttconfigdialog.ui:66
+msgid "Text formatting"
+msgstr "文字格式設定"
+
+#: engine/sttconfigdialog.ui:83 engine/sttconfigdialog.ui:199
+msgid "Commands"
+msgstr "指令"
+
+#: engine/sttconfigdialog.ui:97 engine/sttconfigdialog.ui:219
+msgid "Case"
+msgstr "案例"
+
+#: engine/sttconfigdialog.ui:111 engine/sttconfigdialog.ui:239
+msgid "Punctuation"
+msgstr "標點符號"
+
+#: engine/sttconfigdialog.ui:125 engine/sttconfigdialog.ui:259
+msgid "Diacritics"
+msgstr "音標符號"
+
+#: engine/sttconfigdialog.ui:139 engine/sttconfigdialog.ui:279
+msgid "Custom shortcuts"
+msgstr "自訂快捷鍵"
+
+#: engine/sttconfigdialog.py:258
+msgid "Open Formatting File"
+msgstr "開啟格式設定檔"
+
+#: engine/sttconfigdialog.py:259 engine/sttmodelchooserdialog.py:123
+#: engine/sttshortcutdialog.ui:210
+msgid "Cancel"
+msgstr "取消"
+
+#: engine/sttconfigdialog.py:259 engine/sttmodelchooserdialog.py:123
+msgid "Open"
+msgstr "開啟"
+
+#: engine/sttconfigdialog.py:569
+msgid ""
+"The file that defines automatic formatting for your locale does not have the "
+"proper format."
+msgstr "定義您所在地區自動格式設定的檔案格式不正確。"
+
+#: engine/sttconfigdialog.py:571
+msgid ""
+"A file that defines automatic formatting for your locale is missing. You can "
+"manually add one."
+msgstr "缺少一個用於定義您所在地區設定之自動格式化的檔案。您可以手動新增一個。"
+
+#: engine/sttconfigdialog.py:584
+msgid "There is no available model for the current locale"
+msgstr "目前沒有適用於此地區設定的模型"
+
+#: engine/sttconfigdialog.py:584
+msgid "Download Model"
+msgstr "下載模型"
+
+#: engine/sttlocalerow.py:62
+#, python-format
+msgid "%s : system locale"
+msgstr "%s：系統地區設定"
+
+#: engine/sttlocalerow.py:109
+msgid "No model downloaded yet"
+msgstr "尚未下載任何模型"
+
+#: engine/sttlocalerow.py:114
+msgid "Custom model installed manually in a non-standard directory"
+msgstr "手動安裝於非標準目錄中的自訂模型"
+
+#: engine/sttlocalerow.py:119
+msgid "unknown size"
+msgstr "未知尺寸"
+
+#: engine/sttlocalerow.py:125
+#, python-format
+msgid "This model is obsolete - %s"
+msgstr "此型號已不支援 - %s"
+
+#: engine/sttlocalerow.py:128
+#, python-format
+msgid "Large model that may be more accurate than smaller ones - %s"
+msgstr "大模型可能比小模型更精確 - %s"
+
+#: engine/sttlocalerow.py:130
+#, python-format
+msgid "Lightweight model for Android and RPi - %s"
+msgstr "適用於 Android 和 RPi 的輕量級模型 - %s"
+
+#: engine/sttlocalerow.py:132
+msgid ""
+"No description available for the current model (name not found in online "
+"database)"
+msgstr "目前此模型無相關說明（線上資料庫中未找到該名稱）"
+
+#: engine/sttmodelchooserdialog.ui:7
+msgid "Manage Recognition Models"
+msgstr "管理辨識模型"
+
+#: engine/sttmodelchooserdialog.ui:29
+msgid "Available models"
+msgstr "可選擇模型"
+
+#: engine/sttmodelchooserdialog.ui:30
+msgid ""
+"A recognition model is required for recognition to proceed with the current "
+"locale. Larger models are usually more accurate but require more memory."
+msgstr ""
+"要使用當前地區設定進行辨識，必須使用一個辨識模型。較大的模型通常準確度較高，"
+"但會佔用更多記憶體。"
+
+#: engine/sttmodelchooserdialog.ui:52
+msgid "Show obsolete models"
+msgstr "顯示已不支援的型號"
+
+#: engine/sttmodelchooserdialog.py:122
+msgid "Open Model"
+msgstr "開啟模型"
+
+#: engine/sttshortcutdialog.ui:6
+msgid "Shortcut Editing"
+msgstr "捷徑編輯"
+
+#: engine/sttshortcutdialog.ui:33
+msgid "Description"
+msgstr "說明"
+
+#: engine/sttshortcutdialog.ui:44
+msgid "Text"
+msgstr "文字"
+
+#: engine/sttshortcutdialog.ui:64
+msgid "Utterances"
+msgstr "言論"
+
+#: engine/sttshortcutdialog.ui:114
+msgid "Type a new utterance or correct the existing one"
+msgstr "輸入新的語句或修正現有的語句"
+
+#: engine/sttshortcutdialog.ui:145
+msgid "Speak to add new utterances"
+msgstr "說出語句以新增語句"
+
+#: engine/sttshortcutdialog.ui:235
+msgid "Add Utterance"
+msgstr "新增語句"
+
+#: engine/sttshortcutdialog.ui:245 engine/sttshortcutdialog.ui:264
+msgid "Apply Changes"
+msgstr "套用變更"
+
+#: engine/sttshortcutdialog.ui:255
+msgid "Add Shortcurt"
+msgstr "新增捷徑"
+
+#: engine/sttshortcutrow.py:111
+#, python-format
+msgid "Character <span weight='heavy'>%s</span>"
+msgstr "角色 <span weight='heavy'>%s</span>"
+
+#: data/ibus-setup-stt.desktop.in.in:3
+msgid "IBus Speech to Text"
+msgstr "IBus 語音轉文字"
+
+#: data/ibus-setup-stt.desktop.in.in:4
+msgid "Set IBus Speech to Text Preferences"
+msgstr "設定 IBus 語音轉文字偏好設定"
+
+#: data/stt.appdata.xml.in.in:4
+msgid "Speech To Text Component"
+msgstr "語音轉文字元件"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:6
+msgid "Start voice recognition as soon as the engine is enabled"
+msgstr "引擎啟動後立即啟動語音辨識功能"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:7
+msgid "Start voice recognition as soon as the engine is enabled."
+msgstr "引擎啟動後則開始語音辨識。"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:11
+msgid ""
+"Preload the recognition engine's model to start more quickly when enabled"
+msgstr "預載辨識引擎的模型，以便在啟用時能更快啟動"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:12
+msgid ""
+"Preload the recognition engine to start more quickly when enabled. There is "
+"a drawback though as most of the time engines' models require a lot of "
+"memory."
+msgstr ""
+"預先載入辨識引擎，以便在啟用時能更快啟動。不過這也有個缺點，因為大多數情況下"
+"，引擎的模型都需要佔用大量記憶體。"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:16
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:17
+msgid "Stop voice recognition if a key is pressed"
+msgstr "若按下任何鍵，則停止語音辨識"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:21
+msgid "Display partial results"
+msgstr "顯示部分結果"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:22
+msgid "Use IBus preedit functionality to display partial results"
+msgstr "使用 IBus 的預編輯功能來顯示部分結果"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:26
+msgid "Format partial results"
+msgstr "格式化部分結果"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:27
+msgid "Format partial results as it is done for the final ones"
+msgstr "請將部分結果的格式設定方式，與最終結果保持一致"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:30
+msgid "Locale used"
+msgstr "使用的地區設定"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:32
+msgid "Sets the currently used locale"
+msgstr "設定目前使用的地區設定"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:35
+msgid "Paths to VOSK models"
+msgstr "VOSK 模型的路徑"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:37
+msgid ""
+"A JSON formatted string that is used to associate locales with their models. "
+"It can be the name of a model if it is in default monitored paths or a "
+"custom path."
+msgstr ""
+"一個以 JSON 格式呈現的字串，用於將地區設定與其對應的模型建立關聯。若模型位於"
+"預設監控路徑或自訂路徑中，該字串可為該模型的名稱。"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:40
+msgid "Paths to formatting files"
+msgstr "檔案的格式化路徑"
+
+#: data/org.freedesktop.ibus.engine.stt.gschema.xml.in:42
+msgid ""
+"A JSON formatted string that is used to associate locales with a formatting "
+"file (used for automatic formatting of output). It is a custom path or "
+"nothing for defaut path."
+msgstr ""
+"一個以 JSON 格式呈現的字串，用於將地區設定與格式化檔案關聯（用於自動格式化輸"
+"出內容）。此參數可以是自訂路徑，若未指定則採用預設路徑。"
