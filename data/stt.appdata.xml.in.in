@@ -15,6 +15,7 @@
 	<engines>
 		<engine>
 			<name>stt</name>
+			<setup>@libexecdir@/ibus-setup-stt</setup>
 			<language>t</language>
 			<license>GPL</license>
 			<author>Philippe Rouquier</author>
