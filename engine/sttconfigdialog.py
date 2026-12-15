@@ -357,10 +357,12 @@ class STTConfigDialog (Adw.Window):
             return
 
         if self._model is None or not self._model.available():
-            self.model_info_row.set_title(_("No model downloaded"))
+            name = self._model.get_name() if self._model is not None else None
+            self.model_info_row.set_title(name or _("No model selected"))
             self.model_info_row.set_subtitle(
-                _("Download a model to get started"))
-            self.change_model_button.set_label(_("Download"))
+                _("The selected model is not available locally") if name else
+                _("Choose a model to get started"))
+            self.change_model_button.set_label(_("Manage models…"))
             return
 
         self.change_model_button.set_label(_("Change"))
@@ -435,6 +437,7 @@ class STTConfigDialog (Adw.Window):
 
     def _model_changed_cb(self, model):
         self._update_model_info()
+        self._refresh_status_messages()
 
     def _copy_to_clipboard(self, text):
         clipboard = self.get_clipboard()
@@ -1043,7 +1046,9 @@ class STTConfigDialog (Adw.Window):
             self._unsupported_locale_toast.dismiss()
             self._unsupported_locale_toast = None
 
-        self._no_model_toast=Adw.Toast(title=_("No model available for current locale"), timeout=0, button_label=_("Download"), action_name="toast.manage_model")
+        self._no_model_toast = Adw.Toast(
+            title=_("No model available for current locale"), timeout=0,
+            button_label=_("Manage models…"), action_name="toast.manage_model")
         self._no_model_toast.connect("dismissed", self._toast_dismissed)
         self.toast_overlay.add_toast(self._no_model_toast)
 

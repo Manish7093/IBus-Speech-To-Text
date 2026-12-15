@@ -114,6 +114,19 @@ class STTModelChooserDialog(Gtk.Dialog):
         else:
             backend_name = "Vosk"
         self.set_title(_("Manage %s Recognition Models") % backend_name)
+        self.add_button(_("Close"), Gtk.ResponseType.CLOSE)
+        self.connect("response", self._response_cb)
+
+    def _response_cb(self, dialog, response):
+        # Selection is saved immediately. Downloads belong to the manager and
+        # can finish after the dialog closes, without keeping its rows alive.
+        self._manager.disconnect(self._added_id)
+        self._manager.disconnect(self._changed_id)
+        self._manager.disconnect(self._removed_id)
+        for row in self._model_dict.values():
+            row.detach()
+        self._model_dict.clear()
+        self.destroy()
 
     def _add_row(self, model_desc):
         # Get first button available for the radio_group
@@ -141,8 +154,9 @@ class STTModelChooserDialog(Gtk.Dialog):
 
     def _model_path_removed_cb(self, manager, model_desc):
         # Check if model path or name is already in the list
-        row=self._model_dict.get(id(model_desc), None)
+        row=self._model_dict.pop(id(model_desc), None)
         if row is not None:
+            row.detach()
             self.model_list.remove(row)
 
     @Gtk.Template.Callback()

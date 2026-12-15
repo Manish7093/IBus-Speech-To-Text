@@ -29,8 +29,7 @@ from gi.repository import Gtk, Adw, GLib
 from sttutils import *
 
 from sttvoskmodelmanagers import STTDownloadState
-from sttwhispermodelmanagers import STTDownloadState as WhisperDownloadState
-from sttwhispermodelmanagers import STTDownloadState as WhisperDownloadState, STTWhisperModelDescription
+from sttwhispermodelmanagers import STTWhisperModelDescription
 from sttmoonshinemodelmanagers import STTMoonshineModelDescription
 
 LOG_MSG=logging.getLogger()
@@ -49,26 +48,19 @@ class STTModelRow(Adw.ActionRow):
 
         self._desc=desc
         self._model=model
-        self._model.connect("changed", self._model_changed_cb)
-
-        self.update_description()
-
-        # This is used in case a model is being downloaded when row is created
-        if self._desc.download_progress!=STTDownloadState.STOPPED:
-            self.model_button.set_icon_name("process-stop-symbolic")
-            self.progress_bar.set_text(_("Downloading model"))
-            self.progress_bar.set_visible(True)
-            self._update_progress_bar()
-
-            self._update_spinner_id=GLib.timeout_add(250, self._update_spinner)
-        # No "else" here as we leave it to the spinner function to deal with end
-        else:
-            self._update_spinner_id=0
-
+        self._model_changed_id = self._model.connect("changed", self._model_changed_cb)
+        self._update_spinner_id = 0
         if row is not None:
-            self.check_button.set_group(row. check_button)
-        else:
-            self.check_button.set_group(None)
+            self.check_button.set_group(row.check_button)
+        self.update_description()
+        if not self._desc.paths and self._desc.download_progress != STTDownloadState.STOPPED:
+            self._show_progress()
+
+    def detach(self):
+        self._model.disconnect(self._model_changed_id)
+        if self._update_spinner_id:
+            GLib.source_remove(self._update_spinner_id)
+            self._update_spinner_id = 0
 
     def _update_progress_bar(self):
         if self._desc.download_progress >= STTDownloadState.ONGOING:
@@ -86,51 +78,46 @@ class STTModelRow(Adw.ActionRow):
 
         return True
 
-    def _update_spinner(self):
-        if self._update_progress_bar() == False:
-            LOG_MSG.info("Download completed for model: %s", self._desc.name)
-            self._update_spinner_id=0
-            self.progress_bar.set_visible(False)
-            return False
-
-        return True
-
-    def _stop_downloading(self):
-        self._desc.stop_downloading()
-
-        self.progress_bar.set_visible(False)
-        self.progress_bar.set_fraction(0.0)
-        self.model_button.set_icon_name("folder-download-symbolic")
-
-        if self._update_spinner_id != 0:
-            GLib.Source.remove(self._update_spinner_id)
-            self._update_spinner_id=0
-
-    def _start_downloading(self):
+    def _show_progress(self):
         self.model_button.set_icon_name("process-stop-symbolic")
+        self.model_button.set_tooltip_text(_("Cancel download"))
         self.progress_bar.set_text(_("Downloading model"))
         self.progress_bar.set_visible(True)
+        self._update_spinner_id = GLib.timeout_add(250, self._update_spinner)
 
-        self._update_spinner_id=GLib.timeout_add(250, self._update_spinner)
-        self._desc.start_downloading()
+    def _update_spinner(self):
+        if self._update_progress_bar():
+            return GLib.SOURCE_CONTINUE
 
-    def _delete_model(self):
-        self._desc.delete_paths()
+        self._update_spinner_id = 0
+        self.progress_bar.set_visible(False)
+        self.update_description()
+        return GLib.SOURCE_REMOVE
 
     def _download_model(self):
-        if self._desc.paths not in [None, []]:
-            self._delete_model()
-        elif self._desc.download_progress==STTDownloadState.STOPPED:
-            self._start_downloading()
+        # Never turn a click on the stop button into a deletion if the
+        # download finished between two progress updates.
+        if self._update_spinner_id:
+            if self._desc.download_progress != STTDownloadState.STOPPED:
+                self._desc.stop_downloading()
+            GLib.source_remove(self._update_spinner_id)
+            self._update_spinner_id = 0
+            self.progress_bar.set_visible(False)
+            self.update_description()
+        elif self._desc.paths:
+            self._desc.delete_paths()
         else:
-            LOG_MSG.info("cancelling downloading")
-            self._stop_downloading()
+            self._desc.start_downloading()
+            self._show_progress()
 
     @Gtk.Template.Callback()
     def _download_model_button_clicked_cb(self, button):
         self._download_model()
 
     def update_description(self):
+        if self._update_spinner_id:
+            return  # The last progress update will refresh the row.
+
         # Don't let the user remove a model he has not installed himself
         # FIXME! Also only accept if file in right directory (cache)
         self.model_button.set_visible(self._desc.url not in ["", None])
@@ -146,9 +133,11 @@ class STTModelRow(Adw.ActionRow):
         if self._desc.paths in [None,[]]:
             title=_("%s - available for download") % self._desc.name
             self.model_button.set_property("icon_name", "folder-download-symbolic")
+            self.model_button.set_tooltip_text(_("Download model"))
         else:
             title=_("%s - available on this computer") % self._desc.name
             self.model_button.set_property("icon_name", "edit-delete-symbolic")
+            self.model_button.set_tooltip_text(_("Delete model"))
 
         self.set_title(title)
 
@@ -157,7 +146,9 @@ class STTModelRow(Adw.ActionRow):
         else:
             size=self._desc.size
 
-        if self._desc.is_obsolete == True:
+        if not self._desc.paths and getattr(self._desc, 'download_failed', False):
+            description = _("Download failed. Click the download button to try again.")
+        elif self._desc.is_obsolete == True:
             description=_("This model is obsolete - %s") % size
         elif isinstance(self._desc, STTWhisperModelDescription):
             model_type = (self._desc.type or "").lower()

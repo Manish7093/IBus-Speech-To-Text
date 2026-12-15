@@ -137,12 +137,29 @@ class STTEngine(IBus.Engine):
         self._pending_stop_id = 0
 
         self._engine_connected=False
-        self._engine=stt_gst_factory_default().new_engine()
+        self._factory = stt_gst_factory_default()
+        self._engine = self._factory.new_engine()
+        self._backend_changed_id = self._factory.connect("backend-changed", self._backend_changed)
         if self._engine.has_model() == False:
             LOG_MSG.error("engine has no valid model")
 
     def __del__(self):
         LOG_MSG.info("STTEngine destroyed %s", self)
+
+    def _backend_changed(self, factory):
+        connected = self._engine_connected
+        self._cancel_pending_key_tasks()
+        self._disconnect_from_engine()
+        self._engine.release()
+        self._engine = factory.new_engine()
+
+        # Do not let a partial utterance from the previous recognizer carry
+        # over to the next one. Disabled contexts stay disconnected.
+        self._text_processor.reset()
+        if connected:
+            self._final_formatted_text(self._text_processor, "")
+            self._connect_to_engine()
+            self._update_state()
 
     def _disconnect_from_engine(self):
         if self._engine_connected == False:
@@ -175,6 +192,7 @@ class STTEngine(IBus.Engine):
         LOG_MSG.info("STTEngine destruction %s", self)
 
         self._cancel_pending_key_tasks()
+        self._factory.disconnect(self._backend_changed_id)
 
         self._settings.disconnect_by_func(self._stop_on_key_pressed_changed)
         self._settings=None

@@ -147,10 +147,9 @@ class STTOnnxAsrModel(GObject.Object):
             if name != self._model_name:
                 return
 
-            if self._model_path != path:
-                return
-
-            self._model_path = stt_onnxasr_local_model_manager().get_best_path_for_model(name)
+            # The recognizer uses the catalog name, not the cache directory
+            # reported by the file monitor.
+            self._model_path = manager.get_best_path_for_model(name)
             self._valid_model = bool(self._model_path is not None)
         elif self._model_path == path:
             self._valid_model = False
