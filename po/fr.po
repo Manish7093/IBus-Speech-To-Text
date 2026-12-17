@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: ibus-stt\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2022-07-23 20:08+0200\n"
-"PO-Revision-Date: 2026-10-31 22:18+0000\n"
-"Last-Translator: Kevin DEROUET <contact@akerrios.com>\n"
+"PO-Revision-Date: 2026-12-19 00:18+0000\n"
+"Last-Translator: Julien Humbert <julroy67@gmail.com>\n"
 "Language-Team: French <https://translate.fedoraproject.org/projects/ibus-"
 "speech-to-text-input-method/main/fr/>\n"
 "Language: fr\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.10.1\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 #: engine/main.py:177
 msgid "Executed by IBus"
@@ -145,7 +145,7 @@ msgstr "Locale du système"
 
 #: engine/sttconfigdialog.ui:44
 msgid "Always use system locale."
-msgstr "Toujours utiliser la locale du système"
+msgstr "Toujours utiliser la locale du système."
 
 #: engine/sttconfigdialog.ui:58
 msgid "Locales"
